@@ -10,7 +10,7 @@
   --paper:#eef0f1; --card:#ffffff; --line:#dfe3e6;
   --azul:#3b85c4; --amarelo:#efc64a; --laranja:#d77e39; --verde:#b1c95b;
   --sim:#6f9a2f; --nao:#c8541f; --na:#ccd1d6;
-  --sel:#6f9a2f; --exc:#b9c0c7;
+  --sel:#6f9a2f; --exc:#d77e39;
   --gap:18px; --r:10px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -81,7 +81,7 @@ h1 em{font-style:normal;color:var(--azul)}
   font-size:11px;font-weight:700;color:#fff;transition:width .35s ease}
 .seg.sim{background:var(--sim)} .seg.nao{background:var(--nao)}
 .seg.na{background:var(--na);color:var(--ink-2)}
-.seg.sel{background:var(--sel)} .seg.exc{background:var(--exc);color:var(--ink-2)}
+.seg.sel{background:var(--sel)} .seg.exc{background:var(--exc)}
 .seg.neu{background:var(--azul)} .seg.warn{background:var(--laranja)}
 .bar-val{font-size:12.5px;font-weight:700;min-width:58px;text-align:right}
 .bar-val span{font-weight:400;color:var(--ink-3)}
@@ -240,6 +240,7 @@ footer{margin-top:14px;font-size:11.5px;color:var(--ink-3);text-align:center}
     <div class="legend">
       <span><i style="background:var(--sel);border-radius:50%"></i>Selo atribuível</span>
       <span><i style="background:var(--exc);border-radius:50%"></i>Excluído</span>
+      <span><i style="background:#c9ced3;border-radius:50%"></i>Fora do filtro selecionado</span>
       <span style="color:var(--ink-3)">O diâmetro do ponto é proporcional ao grau de conformidade.</span>
     </div>
   </section>
@@ -431,13 +432,14 @@ function avenue(d){
   s+=`<text x="${L}" y="28" font-size="11" fill="#a8aeb5">lado poente</text>`;
   s+=`<text x="${L}" y="${CY+38}" font-size="11" fill="#a8aeb5">lado nascente</text>`;
   const set=new Set(d.map(r=>r.n+r.p));
-  ROWS.filter(r=>r.x!==null).forEach(r=>{
+  ROWS.filter(r=>r.x!==null).sort((a,b)=>set.has(a.n+a.p)-set.has(b.n+b.p)).forEach(r=>{
     const on=set.has(r.n+r.p);
     const x=L+(1-r.x)*(R-L), y=CY+r.y*36;
     const rad=3.2+r.c/100*4.2;
-    const fill=r.sl?'#6f9a2f':'#b9c0c7';
+    // verde = selo atribuível, laranja = excluído, cinzento = fora do filtro atual
+    const fill=!on?'#c9ced3':r.sl?'#6f9a2f':'#d77e39'; // = --sel / --exc
     s+=`<circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${fill}"
-      opacity="${on?0.92:0.12}"><title>${esc(r.n)} — ${r.c}% · ${r.sl?'selo atribuível':'excluído'}</title></circle>`;
+      opacity="${on?0.92:0.55}"><title>${esc(r.n)} — ${r.c}% · ${r.sl?'selo atribuível':'excluído'}</title></circle>`;
   });
   document.getElementById('avSvg').innerHTML=s;
 }
